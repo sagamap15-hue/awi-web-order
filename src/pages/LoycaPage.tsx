@@ -287,7 +287,7 @@ export const LoycaPage: React.FC = () => {
               <div className="washi-tape washi-cream w-24 mx-auto -mt-8 mb-1 rotate-2" aria-hidden="true" />
               <StampQrLogo size={62} className="absolute -bottom-3 -right-3 rotate-12 drop-shadow-md" />
               <p className="font-hand text-xl text-[var(--ink-primary)]">
-                Scan QR Stamp ini untuk klaim stamp ya kak!
+                Tunjukkan / kirim kode QR ini ke admin ya kak!
               </p>
               <div className="inline-flex p-4 rounded-2xl bg-white border-2 border-[var(--pink-soft)] shadow-sm">
                 <QRCodeSVG
