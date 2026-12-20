@@ -1,0 +1,481 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* =========================================================================
+   AWI PRICE LIST — PINKIES ALA BINDER DESIGN SYSTEM
+   Light Mode: Pastel Binder (Blush, Bubblegum, Rose Milk, Cream, Cherry)
+   Dark Mode: Binder Malam (Plum, Dark Mauve, Soft Neon Pink, Warm Cream)
+   ========================================================================= */
+
+:root {
+  --bg-desk: #f9d8e5;
+  --bg-desk-accent: #f3c1d5;
+  --paper-cream: #fffdf7;
+  --paper-blush: #fff3f7;
+  --paper-grid-line: rgba(214, 51, 92, 0.085);
+  --paper-line: rgba(235, 118, 159, 0.24);
+  --ink-primary: #3b1c2a;
+  --ink-secondary: #6c3a4f;
+  --ink-muted: #8f5c72;
+  --pink-soft: #fbd2e2;
+  --pink-mid: #f472a8;
+  --pink-strong: #d9467e;
+  --cherry: #c82552;
+  --cream-note: #fff6c9;
+  --cream-note-border: #e9d27c;
+  --mint-tab: #d7f3e8;
+  --peach-tab: #ffe0cc;
+  --lavender-tab: #ebd9ff;
+  --sky-tab: #d8ecff;
+  --butter-tab: #fff2be;
+  --binder-spine: #f08cb6;
+  --ring-metal: #f4f1f3;
+  --ring-shadow: rgba(59, 28, 42, 0.28);
+  --border-paper: rgba(200, 37, 82, 0.18);
+  --shadow-paper: 0 6px 18px rgba(108, 42, 68, 0.12), 0 1px 3px rgba(108, 42, 68, 0.08);
+  --shadow-paper-hover: 0 14px 26px rgba(108, 42, 68, 0.18), 0 3px 6px rgba(108, 42, 68, 0.1);
+  --washi-pink: rgba(244, 114, 168, 0.56);
+  --washi-cream: rgba(255, 224, 158, 0.7);
+  --washi-mint: rgba(154, 222, 198, 0.62);
+  --highlight-color: rgba(255, 214, 102, 0.62);
+  --highlight-pink: rgba(255, 160, 200, 0.55);
+  --badge-bg: #fff0f5;
+}
+
+.dark {
+  --bg-desk: #191019;
+  --bg-desk-accent: #241625;
+  --paper-cream: #291c2b;
+  --paper-blush: #322236;
+  --paper-grid-line: rgba(255, 133, 187, 0.08);
+  --paper-line: rgba(255, 133, 187, 0.16);
+  --ink-primary: #fceef5;
+  --ink-secondary: #e2c1d2;
+  --ink-muted: #b88ea4;
+  --pink-soft: #4b2640;
+  --pink-mid: #ff7ab5;
+  --pink-strong: #ff5da3;
+  --cherry: #ff6e91;
+  --cream-note: #3b2d22;
+  --cream-note-border: #8a6d3c;
+  --mint-tab: #1f3c37;
+  --peach-tab: #442b29;
+  --lavender-tab: #342646;
+  --sky-tab: #1f3144;
+  --butter-tab: #3d3520;
+  --binder-spine: #45243e;
+  --ring-metal: #d9c4d2;
+  --ring-shadow: rgba(0, 0, 0, 0.55);
+  --border-paper: rgba(255, 122, 181, 0.24);
+  --shadow-paper: 0 8px 22px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(255, 93, 163, 0.08);
+  --shadow-paper-hover: 0 16px 30px rgba(0, 0, 0, 0.52), 0 3px 10px rgba(255, 93, 163, 0.18);
+  --washi-pink: rgba(255, 110, 174, 0.36);
+  --washi-cream: rgba(235, 192, 118, 0.32);
+  --washi-mint: rgba(114, 206, 180, 0.3);
+  --highlight-color: rgba(255, 114, 178, 0.36);
+  --highlight-pink: rgba(230, 168, 86, 0.34);
+  --badge-bg: #3b2239;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: "Patrick Hand", cursive, sans-serif;
+    background-color: var(--bg-desk);
+    color: var(--ink-primary);
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--bg-desk);
+    background-image:
+      radial-gradient(var(--bg-desk-accent) 1.5px, transparent 1.5px),
+      radial-gradient(var(--bg-desk-accent) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-position: 0 0, 14px 14px;
+    color: var(--ink-primary);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .dark body,
+  body.dark-surface {
+    letter-spacing: 0.01em;
+  }
+}
+
+/* Custom Font Utility Classes */
+.font-title {
+  font-family: "Caveat Brush", "Gochi Hand", cursive;
+}
+
+.font-hand {
+  font-family: "Gochi Hand", "Patrick Hand", cursive;
+}
+
+.font-body {
+  font-family: "Patrick Hand", cursive, sans-serif;
+}
+
+.font-label {
+  font-family: "Special Elite", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Notebook Paper Surfaces */
+.paper-grid {
+  background-color: var(--paper-cream);
+  background-image:
+    linear-gradient(to right, var(--paper-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--paper-grid-line) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.paper-lined {
+  background-color: var(--paper-cream);
+  background-image: linear-gradient(to bottom, transparent 27px, var(--paper-line) 28px);
+  background-size: 100% 28px;
+}
+
+.paper-dotted {
+  background-color: var(--paper-blush);
+  background-image: radial-gradient(var(--paper-line) 1.25px, transparent 1.25px);
+  background-size: 18px 18px;
+}
+
+.paper-card {
+  background-color: var(--paper-cream);
+  border: 1.5px solid var(--border-paper);
+  box-shadow: var(--shadow-paper);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.paper-card:hover {
+  box-shadow: var(--shadow-paper-hover);
+}
+
+/* Sticky Note */
+.sticky-note {
+  background-color: var(--cream-note);
+  border: 1.5px solid var(--cream-note-border);
+  box-shadow: 0 6px 14px rgba(108, 42, 68, 0.14);
+}
+
+/* Washi Tape Strip */
+.washi-tape {
+  position: relative;
+  height: 18px;
+  border-radius: 2px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 6px,
+    rgba(255, 255, 255, 0.25) 6px,
+    rgba(255, 255, 255, 0.25) 12px
+  );
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .washi-tape {
+  transform: rotate(2deg) scale(1.04);
+}
+
+.washi-pink {
+  background-color: var(--washi-pink);
+}
+
+.washi-cream {
+  background-color: var(--washi-cream);
+}
+
+.washi-mint {
+  background-color: var(--washi-mint);
+}
+
+/* Torn Paper Bottom Edge */
+.torn-bottom {
+  clip-path: polygon(
+    0% 0%, 100% 0%, 100% 88%,
+    97% 95%, 94% 87%, 90% 96%, 86% 88%, 82% 95%, 78% 87%, 74% 96%,
+    70% 88%, 66% 96%, 62% 87%, 58% 95%, 54% 88%, 50% 97%, 46% 88%,
+    42% 95%, 38% 87%, 34% 96%, 30% 88%, 26% 95%, 22% 87%, 18% 96%,
+    14% 88%, 10% 95%, 6% 87%, 2% 94%, 0% 88%
+  );
+}
+
+/* Highlighter Sweep */
+.highlighter {
+  position: relative;
+  display: inline-block;
+  z-index: 1;
+}
+
+.highlighter::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: 2px;
+  height: 44%;
+  background: var(--highlight-color);
+  border-radius: 6px 3px 8px 4px;
+  transform: scaleX(0) rotate(-1deg);
+  transform-origin: left center;
+  z-index: -1;
+  transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.highlighter-pink::before {
+  background: var(--highlight-pink);
+}
+
+.highlighter.in-view::before {
+  transform: scaleX(1) rotate(-1deg);
+}
+
+/* Binder Spiral Ring */
+.binder-ring {
+  background: linear-gradient(180deg, var(--ring-metal) 0%, #cfc6cc 45%, #a3959e 70%, var(--ring-metal) 100%);
+  box-shadow: 0 3px 5px var(--ring-shadow), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+}
+
+.punch-hole {
+  background: var(--bg-desk);
+  box-shadow: inset 0 2px 4px rgba(59, 28, 42, 0.32);
+}
+
+/* Label-maker style tag */
+.label-tag {
+  font-family: "Special Elite", monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  box-shadow: 0 2px 0 rgba(59, 28, 42, 0.16);
+}
+
+/* Animations */
+@keyframes letterReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) rotate(-6deg) scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes letterWave {
+  0%, 100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(1.5deg);
+  }
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(4deg);
+  }
+}
+
+@keyframes pageFlipIn {
+  0% {
+    opacity: 0.25;
+    transform: perspective(900px) rotateY(-8deg) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) rotateY(0deg) translateY(0);
+  }
+}
+
+@keyframes stampPop {
+  0% {
+    transform: scale(1.6) rotate(-18deg);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(0.94) rotate(-6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-8deg);
+    opacity: 1;
+  }
+}
+
+@keyframes flySticker {
+  0% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--fly-x, 180px), var(--fly-y, -260px)) scale(0.45) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+.font-bubble {
+  font-family: "Cherry Bomb One", "Caveat Brush", cursive;
+}
+
+@keyframes neonGlowPulse {
+  0%, 100% {
+    filter:
+      drop-shadow(0 3px 0 #c82552)
+      drop-shadow(0 0 10px rgba(255, 102, 178, 0.58))
+      drop-shadow(0 0 22px rgba(255, 143, 199, 0.42));
+  }
+  50% {
+    filter:
+      drop-shadow(0 3px 0 #c82552)
+      drop-shadow(0 0 16px rgba(255, 79, 163, 0.92))
+      drop-shadow(0 0 34px rgba(255, 140, 200, 0.72));
+  }
+}
+
+@keyframes twinkleSpark {
+  0%, 100% {
+    transform: scale(0.75) rotate(-8deg);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.22) rotate(10deg);
+    opacity: 1;
+  }
+}
+
+.awi-glow-title {
+  font-family: "Cherry Bomb One", "Caveat Brush", cursive;
+  color: #ff5fa2;
+  -webkit-text-stroke: 6px #fffdf7;
+  paint-order: stroke fill;
+  letter-spacing: 0.02em;
+  animation: neonGlowPulse 2.4s ease-in-out infinite;
+}
+
+.dark .awi-glow-title {
+  color: #ff77b7;
+  -webkit-text-stroke: 5px #fff5fa;
+  paint-order: stroke fill;
+}
+
+.awi-glow-mini {
+  font-family: "Cherry Bomb One", "Caveat Brush", cursive;
+  color: #ff549b;
+  -webkit-text-stroke: 3.5px #fffdf7;
+  paint-order: stroke fill;
+  letter-spacing: 0.02em;
+  filter:
+    drop-shadow(0 2px 0 rgba(200, 37, 82, 0.55))
+    drop-shadow(0 0 8px rgba(255, 102, 178, 0.55));
+  animation: neonGlowPulse 3s ease-in-out infinite;
+}
+
+.twinkle-star {
+  animation: twinkleSpark 1.9s ease-in-out infinite;
+}
+
+.hero-letter {
+  display: inline-block;
+  animation:
+    letterReveal 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards,
+    letterWave 3.2s ease-in-out infinite;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 24s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+.float-sticker {
+  animation: floatSlow 4.8s ease-in-out infinite;
+}
+
+.page-flip {
+  animation: pageFlipIn 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: left center;
+}
+
+.stamp-pop {
+  animation: stampPop 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flying-sticker {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  animation: flySticker 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Smooth Accordion */
+.accordion-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.accordion-body.open {
+  grid-template-rows: 1fr;
+}
+
+.accordion-inner {
+  overflow: hidden;
+}
+
+/* Hide scrollbars nicely for horizontal tabs */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero-letter,
+  .marquee-track,
+  .float-sticker,
+  .page-flip,
+  .stamp-pop,
+  .awi-glow-title,
+  .awi-glow-mini,
+  .twinkle-star {
+    animation: none !important;
+  }
+  .highlighter::before {
+    transition: none !important;
+    transform: scaleX(1) rotate(-1deg) !important;
+  }
+  .paper-card,
+  .washi-tape,
+  .accordion-body {
+    transition: none !important;
+  }
+}

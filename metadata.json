@@ -1,0 +1,6 @@
+{
+  "name": "Awi Price List",
+  "description": "Pricelist aplikasi premium ala binder pinkies dari @ladybgug lengkap dengan keranjang, order WhatsApp 2 tahap, lapak testi, dan kartu loyalitas Loyca.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
