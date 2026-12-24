@@ -1,0 +1,241 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ============== Global Primitives ==============
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'sagamap.15@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidHttpsUrl(url) {
+      return url is string && url.size() >= 8 && url.size() <= 2048 && url.matches('^https://.+');
+    }
+
+    function isValidProductGroup(grp) {
+      return grp is map &&
+        grp.keys().hasAll(['name', 'items']) &&
+        grp.keys().hasOnly(['name', 'items']) &&
+        grp.name is string && grp.name.size() >= 1 && grp.name.size() <= 100 &&
+        grp.items is list && grp.items.size() <= 40 &&
+        (
+          grp.items.size() == 0 ||
+          (
+            grp.items[0] is map &&
+            grp.items[0].keys().hasAll(['duration', 'priceK']) &&
+            grp.items[0].keys().hasOnly(['duration', 'priceK']) &&
+            grp.items[0].duration is string && grp.items[0].duration.size() >= 1 && grp.items[0].duration.size() <= 80 &&
+            grp.items[0].priceK is number && grp.items[0].priceK >= 0 && grp.items[0].priceK <= 10000
+          )
+        );
+    }
+
+    // ============== Validation Blueprints ==============
+    function isValidProduct(data, productId) {
+      return data.keys().hasAll(['id', 'name', 'category', 'rotation', 'washiColor', 'sortOrder', 'groups', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'name', 'category', 'note', 'askAdmin', 'rotation', 'washiColor', 'sortOrder', 'groups', 'createdAt', 'updatedAt']) &&
+        data.id is string && data.id == productId && isValidId(data.id) && data.id.size() <= 64 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.category in ['streaming', 'editing', 'education', 'music', 'other'] &&
+        (!('note' in data) || (data.note is string && data.note.size() <= 300)) &&
+        (!('askAdmin' in data) || data.askAdmin is bool) &&
+        data.rotation is number && data.rotation >= -3 && data.rotation <= 3 &&
+        data.washiColor in ['pink', 'cream', 'mint'] &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+        data.groups is list && data.groups.size() <= 15 &&
+        (data.groups.size() == 0 || isValidProductGroup(data.groups[0])) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProof(data) {
+      return data.keys().hasAll(['type', 'title', 'imageUrl', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['type', 'title', 'appName', 'caption', 'imageUrl', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.type in ['tf', 'login'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        (!('appName' in data) || (data.appName is string && data.appName.size() <= 80)) &&
+        (!('caption' in data) || (data.caption is string && data.caption.size() <= 240)) &&
+        isValidHttpsUrl(data.imageUrl) &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCustomerCard(data, code) {
+      return data.keys().hasAll(['code', 'username', 'stampCount', 'redeemedRewards', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['code', 'username', 'displayName', 'stampCount', 'redeemedRewards', 'createdAt', 'updatedAt']) &&
+        data.code is string && data.code == code && data.code.size() >= 4 && data.code.size() <= 20 && data.code.matches('^[A-Z0-9\\-]+$') &&
+        data.username is string && data.username.size() >= 1 && data.username.size() <= 60 &&
+        (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 80)) &&
+        data.stampCount is number && data.stampCount >= 0 && data.stampCount <= 9999 &&
+        data.redeemedRewards is list && data.redeemedRewards.size() <= 20 &&
+        (data.redeemedRewards.size() == 0 || data.redeemedRewards[0] is string) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStamp(data) {
+      return data.keys().hasAll(['note', 'createdBy', 'createdAt']) &&
+        data.keys().hasOnly(['note', 'createdBy', 'createdAt']) &&
+        data.note is string && data.note.size() <= 120 &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidTestimonial(data) {
+      return data.keys().hasAll(['name', 'appName', 'rating', 'message', 'isAnonymous', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['name', 'appName', 'rating', 'message', 'isAnonymous', 'status', 'createdAt']) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.appName is string && data.appName.size() >= 1 && data.appName.size() <= 80 &&
+        data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 400 &&
+        data.isAnonymous is bool &&
+        data.status in ['approved', 'pending'] &&
+        data.createdAt is timestamp;
+    }
+
+    // ============== Startup Connection Test ==============
+    match /test/connection {
+      allow get: if true;
+      allow list, create, update, delete: if false;
+    }
+
+    // ============== Admins ==============
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isSignedIn() && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // ============== Storefront Pricelist ==============
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isSignedIn() &&
+        isValidId(productId) &&
+        isValidProduct(incoming(), productId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isSignedIn() &&
+        isValidId(productId) &&
+        isValidProduct(incoming(), productId) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'note', 'askAdmin', 'rotation', 'washiColor', 'sortOrder', 'groups', 'updatedAt']) &&
+        isAdmin();
+      allow delete: if isSignedIn() && isValidId(productId) && isAdmin();
+    }
+
+    // ============== Proof Gallery (Bukti TF & Login) ==============
+    match /proofs/{proofId} {
+      allow get: if isValidId(proofId);
+      allow list: if true;
+      allow create: if isSignedIn() &&
+        isValidId(proofId) &&
+        isValidProof(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isSignedIn() &&
+        isValidId(proofId) &&
+        isValidProof(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['type', 'title', 'appName', 'caption', 'imageUrl', 'updatedAt']) &&
+        isAdmin();
+      allow delete: if isSignedIn() && isValidId(proofId) && isAdmin();
+    }
+
+    // ============== Loyca Customer Cards ==============
+    match /customers/{code} {
+      allow get: if isValidId(code);
+      allow list: if isAdmin();
+      allow create: if isValidId(code) &&
+        isValidCustomerCard(incoming(), code) &&
+        incoming().stampCount == 0 &&
+        incoming().redeemedRewards.size() == 0 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isSignedIn() &&
+        isValidId(code) &&
+        isValidCustomerCard(incoming(), code) &&
+        incoming().code == existing().code &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['stampCount', 'redeemedRewards', 'displayName', 'updatedAt']) &&
+        isAdmin();
+      allow delete: if isSignedIn() && isValidId(code) && isAdmin();
+
+      // Master Gate subcollection for stamps
+      match /stamps/{stampId} {
+        allow get: if isValidId(code) && isValidId(stampId) &&
+          exists(/databases/$(database)/documents/customers/$(code));
+        allow list: if isValidId(code) &&
+          exists(/databases/$(database)/documents/customers/$(code));
+        allow create: if isSignedIn() &&
+          isValidId(code) &&
+          isValidId(stampId) &&
+          isValidStamp(incoming()) &&
+          incoming().createdBy == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/customers/$(code)) &&
+          isAdmin();
+        allow update: if false;
+        allow delete: if isSignedIn() &&
+          isValidId(code) &&
+          isValidId(stampId) &&
+          exists(/databases/$(database)/documents/customers/$(code)) &&
+          isAdmin();
+      }
+    }
+
+    // ============== Lapak Testi ==============
+    match /testimonials/{testiId} {
+      allow get: if isValidId(testiId) && (existing().status == 'approved' || isAdmin());
+      allow list: if existing().status == 'approved' || isAdmin();
+      allow create: if isValidId(testiId) &&
+        isValidTestimonial(incoming()) &&
+        incoming().status == 'approved' &&
+        incoming().createdAt == request.time;
+      allow update: if isSignedIn() &&
+        isValidId(testiId) &&
+        isValidTestimonial(incoming()) &&
+        incoming().name == existing().name &&
+        incoming().appName == existing().appName &&
+        incoming().rating == existing().rating &&
+        incoming().message == existing().message &&
+        incoming().isAnonymous == existing().isAnonymous &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']) &&
+        isAdmin();
+      allow delete: if isSignedIn() && isValidId(testiId) && isAdmin();
+    }
+  }
+}

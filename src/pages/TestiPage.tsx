@@ -1,19 +1,23 @@
 import React, { useEffect, useState } from 'react';
-import { Star, Send, CheckCircle2, EyeOff, ExternalLink } from 'lucide-react';
-import { PRODUCTS } from '../data/products';
-import { STORE_CONFIG } from '../config/store';
+import { Star, Send, CheckCircle2, EyeOff, Camera } from 'lucide-react';
+import { PRODUCTS, Product } from '../data/products';
 import { Testimonial, getApprovedTestimonials, submitTestimonial } from '../lib/dataService';
 import { formatDateId } from '../utils/format';
 import { HighlighterText, PaperclipIcon } from '../components/BinderDecor';
 
-export const TestiPage: React.FC = () => {
+interface TestiPageProps {
+  products?: Product[];
+  onNavigateProof?: () => void;
+}
+
+export const TestiPage: React.FC<TestiPageProps> = ({ products = PRODUCTS, onNavigateProof }) => {
   const [list, setList] = useState<Testimonial[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   // Form state
   const [name, setName] = useState('');
-  const [appName, setAppName] = useState(PRODUCTS[0]?.name || 'Netflix');
+  const [appName, setAppName] = useState(products[0]?.name || 'Netflix');
   const [rating, setRating] = useState(5);
   const [message, setMessage] = useState('');
   const [isAnonymous, setIsAnonymous] = useState(false);
@@ -76,15 +80,17 @@ export const TestiPage: React.FC = () => {
           Cerita manis dari kakak-kakak yang udah jajan di @ladybgug!
         </p>
         <div className="pt-1">
-          <a
-            href={STORE_CONFIG.testimonialPadletUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--cream-note)] border border-dashed border-[var(--pink-mid)] text-[var(--cherry)] font-label text-xs sm:text-sm hover:-translate-y-0.5 transition-transform shadow-sm"
+          <button
+            type="button"
+            onClick={() => {
+              if (onNavigateProof) onNavigateProof();
+              else window.location.hash = '#/proof';
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--cream-note)] border border-dashed border-[var(--pink-mid)] text-[var(--cherry)] font-label text-xs sm:text-sm hover:-translate-y-0.5 transition-transform shadow-sm cursor-pointer"
           >
-            <span>Lihat Testi Mini (Padlet)</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
+            <Camera className="w-4 h-4" />
+            <span>Lihat Proof TF &amp; Login</span>
+          </button>
         </div>
       </div>
 
@@ -130,7 +136,7 @@ export const TestiPage: React.FC = () => {
               onChange={(e) => setAppName(e.target.value)}
               className="w-full min-h-[44px] px-3.5 rounded-xl bg-[var(--paper-cream)] border border-[var(--border-paper)] text-[var(--ink-primary)] font-body text-base focus:outline-none focus:ring-2 focus:ring-[var(--pink-mid)]"
             >
-              {PRODUCTS.map((p) => (
+              {products.map((p) => (
                 <option key={p.id} value={p.name}>
                   {p.name}
                 </option>

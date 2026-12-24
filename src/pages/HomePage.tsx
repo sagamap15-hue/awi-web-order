@@ -12,7 +12,7 @@ import {
   ChevronsDownUp,
   ChevronsUpDown,
 } from 'lucide-react';
-import { CATEGORIES, PRODUCTS, CategoryId, Product } from '../data/products';
+import { CATEGORIES, CategoryId, Product } from '../data/products';
 import { STORE_CONFIG, buildWhatsAppUrl } from '../config/store';
 import { formatFromK } from '../utils/format';
 import { AppLogo } from '../components/AppLogos';
@@ -21,6 +21,7 @@ import { CartItem } from '../components/CartDrawer';
 import { OrderFormSection } from '../components/OrderFormSection';
 
 interface HomePageProps {
+  products: Product[];
   cartItems: CartItem[];
   onAddToCart: (item: Omit<CartItem, 'qty'>) => void;
   onRemoveCartItem: (key: string) => void;
@@ -31,6 +32,7 @@ interface HomePageProps {
 }
 
 export const HomePage: React.FC<HomePageProps> = ({
+  products,
   cartItems,
   onAddToCart,
   onRemoveCartItem,
@@ -42,13 +44,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   const [activeCategory, setActiveCategory] = useState<CategoryId | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [tabFlipKey, setTabFlipKey] = useState(0);
-  const [openCards, setOpenCards] = useState<Record<string, boolean>>(() => {
-    const initial: Record<string, boolean> = {};
-    PRODUCTS.forEach((p) => {
-      initial[p.id] = true;
-    });
-    return initial;
-  });
+  const [openCards, setOpenCards] = useState<Record<string, boolean>>({});
 
   const shelfRefs = useRef<Partial<Record<CategoryId, HTMLDivElement | null>>>({});
 
@@ -71,7 +67,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return PRODUCTS.filter((product) => {
+    return products.filter((product) => {
       const catOk = activeCategory === 'all' || product.category === activeCategory;
       if (!catOk) return false;
       if (!q) return true;
@@ -83,10 +79,10 @@ export const HomePage: React.FC<HomePageProps> = ({
       );
       return inName || inGroups;
     });
-  }, [activeCategory, searchQuery]);
+  }, [products, activeCategory, searchQuery]);
 
   const allExpanded = useMemo(
-    () => filteredProducts.length > 0 && filteredProducts.every((p) => openCards[p.id]),
+    () => filteredProducts.length > 0 && filteredProducts.every((p) => openCards[p.id] ?? true),
     [filteredProducts, openCards]
   );
 
@@ -96,7 +92,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   };
 
   const toggleCard = (id: string) => {
-    setOpenCards((prev) => ({ ...prev, [id]: !prev[id] }));
+    setOpenCards((prev) => ({ ...prev, [id]: !(prev[id] ?? true) }));
   };
 
   const toggleAllVisible = () => {
@@ -269,7 +265,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   {STORE_CONFIG.handle}
                 </p>
                 <p className="font-label text-xs text-[var(--ink-muted)] mt-1">
-                  {PRODUCTS.length} aplikasi · {CATEGORIES.length} kategori
+                  {products.length} aplikasi · {CATEGORIES.length} kategori
                 </p>
               </div>
             </div>
@@ -302,10 +298,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                   : 'bg-[var(--paper-cream)] text-[var(--ink-secondary)] border-[var(--border-paper)] hover:-translate-y-0.5'
               }`}
             >
-              Semua ({PRODUCTS.length})
+              Semua ({products.length})
             </button>
             {CATEGORIES.map((cat) => {
-              const count = PRODUCTS.filter((p) => p.category === cat.id).length;
+              const count = products.filter((p) => p.category === cat.id).length;
               const active = activeCategory === cat.id;
               return (
                 <button
@@ -435,7 +431,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     className="flex gap-5 overflow-x-auto snap-x snap-mandatory pb-4 pt-5 px-1 scroll-smooth items-start"
                   >
                     {catProducts.map((product) => {
-                      const isOpen = Boolean(openCards[product.id]);
+                      const isOpen = openCards[product.id] ?? true;
 
                       return (
                         <article

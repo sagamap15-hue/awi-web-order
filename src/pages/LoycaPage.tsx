@@ -8,6 +8,30 @@ import { HighlighterText, STAMP_QR_DATA_URL, StampQrLogo } from '../components/B
 
 const SAVED_CODE_KEY = 'awi_my_loyca_code_v1';
 
+function readSavedCode(): string | null {
+  try {
+    return localStorage.getItem(SAVED_CODE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeSavedCode(code: string) {
+  try {
+    localStorage.setItem(SAVED_CODE_KEY, code);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function removeSavedCode() {
+  try {
+    localStorage.removeItem(SAVED_CODE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export const LoycaPage: React.FC = () => {
   const [card, setCard] = useState<LoycaCard | null>(null);
   const [loading, setLoading] = useState(false);
@@ -21,13 +45,13 @@ export const LoycaPage: React.FC = () => {
   const [lookupCode, setLookupCode] = useState('');
 
   useEffect(() => {
-    const saved = localStorage.getItem(SAVED_CODE_KEY);
+    const saved = readSavedCode();
     if (saved) {
       setLoading(true);
       lookupLoycaCard(saved)
         .then((res) => {
           if (res) setCard(res);
-          else localStorage.removeItem(SAVED_CODE_KEY);
+          else removeSavedCode();
         })
         .catch(() => {})
         .finally(() => setLoading(false));
@@ -41,7 +65,7 @@ export const LoycaPage: React.FC = () => {
     setError('');
     try {
       const created = await createLoycaCard(username, displayName);
-      localStorage.setItem(SAVED_CODE_KEY, created.code);
+      writeSavedCode(created.code);
       setCard(created);
       setUsername('');
       setDisplayName('');
@@ -62,7 +86,7 @@ export const LoycaPage: React.FC = () => {
       if (!found) {
         setError(`Kode "${lookupCode.toUpperCase()}" tidak ditemukan kak. Cek lagi ya!`);
       } else {
-        localStorage.setItem(SAVED_CODE_KEY, found.code);
+        writeSavedCode(found.code);
         setCard(found);
         setLookupCode('');
       }
@@ -85,12 +109,12 @@ export const LoycaPage: React.FC = () => {
   };
 
   const handleSwitchCard = () => {
-    localStorage.removeItem(SAVED_CODE_KEY);
+    removeSavedCode();
     setCard(null);
     setError('');
   };
 
-  const stampCount = card ? card.stamps.length : 0;
+  const stampCount = card ? Math.max(card.stampCount || 0, card.stamps.length) : 0;
 
   return (
     <div className="space-y-8">

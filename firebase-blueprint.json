@@ -1,0 +1,269 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Aplikasi premium dan paket harga di katalog Awi Price List.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID unik produk (sama dengan ID dokumen)."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Nama aplikasi yang ditampilkan."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["streaming", "editing", "education", "music", "other"],
+          "description": "ID kategori aplikasi."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Catatan opsional produk."
+        },
+        "askAdmin": {
+          "type": "boolean",
+          "description": "Jika true, tampilkan tombol tanya admin."
+        },
+        "rotation": {
+          "type": "number",
+          "description": "Derajat kemiringan kartu binder (-3 sampai 3)."
+        },
+        "washiColor": {
+          "type": "string",
+          "enum": ["pink", "cream", "mint"],
+          "description": "Warna washi tape di atas kartu."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Urutan tampil produk di rak kategori."
+        },
+        "groups": {
+          "type": "array",
+          "description": "Daftar grup varian harga (maks 15 grup)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu dibuat (serverTimestamp)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu terakhir diperbarui (serverTimestamp)."
+        }
+      },
+      "required": ["id", "name", "category", "rotation", "washiColor", "sortOrder", "groups", "createdAt", "updatedAt"]
+    },
+    "ProofItem": {
+      "title": "ProofItem",
+      "description": "Bukti transfer atau bukti login berhasil milik @ladybgug.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["tf", "login"],
+          "description": "Jenis bukti: transfer (tf) atau login berhasil (login)."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Judul singkat proof."
+        },
+        "appName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Nama aplikasi terkait (opsional)."
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Keterangan singkat proof (opsional)."
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 2048,
+          "pattern": "^https://.+",
+          "description": "URL HTTPS gambar bukti transfer atau bukti login."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID admin yang menambahkan proof."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu dibuat (serverTimestamp)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu terakhir diubah (serverTimestamp)."
+        }
+      },
+      "required": ["type", "title", "imageUrl", "createdBy", "createdAt", "updatedAt"]
+    },
+    "CustomerCard": {
+      "title": "CustomerCard",
+      "description": "Kartu loyalitas Loyca milik pelanggan (tanpa PII).",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9\\-]+$",
+          "description": "Kode unik kartu (mis. AWI-AWPM), sama dengan ID dokumen."
+        },
+        "username": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Username Twitter/X tanpa @."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Nama panggilan opsional."
+        },
+        "stampCount": {
+          "type": "number",
+          "description": "Jumlah stamp yang telah diberikan admin."
+        },
+        "redeemedRewards": {
+          "type": "array",
+          "description": "Daftar key hadiah yang sudah ditukar (maks 20)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu kartu dibuat (serverTimestamp)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu terakhir kartu diperbarui (serverTimestamp)."
+        }
+      },
+      "required": ["code", "username", "stampCount", "redeemedRewards", "createdAt", "updatedAt"]
+    },
+    "StampEntry": {
+      "title": "StampEntry",
+      "description": "Catatan satu stamp transaksi di bawah kartu pelanggan.",
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Catatan transaksi."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID admin yang memberi stamp."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu stamp diberikan (serverTimestamp)."
+        }
+      },
+      "required": ["note", "createdBy", "createdAt"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Ulasan pembeli di Lapak Testi.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Nama pembeli atau Anonymous."
+        },
+        "appName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Aplikasi yang dibeli."
+        },
+        "rating": {
+          "type": "number",
+          "description": "Rating bintang 1 sampai 5."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Isi pesan testimoni."
+        },
+        "isAnonymous": {
+          "type": "boolean",
+          "description": "Apakah pengirim menyembunyikan nama."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["approved", "pending"],
+          "description": "Status tampil testimoni."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu kirim (serverTimestamp)."
+        }
+      },
+      "required": ["name", "appName", "rating", "message", "isAnonymous", "status", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Daftar UID admin tambahan selain email pemilik toko.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Peran admin."
+        }
+      },
+      "required": ["role"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Katalog pricelist yang bisa dibaca semua pengunjung secara real-time dan dikelola oleh admin."
+    },
+    "/proofs/{proofId}": {
+      "schema": { "$ref": "#/entities/ProofItem" },
+      "description": "Kumpulan bukti transfer dan bukti login berhasil yang dikelola oleh admin."
+    },
+    "/customers/{code}": {
+      "schema": { "$ref": "#/entities/CustomerCard" },
+      "description": "Kartu loyalitas Loyca dengan kode unik sebagai document ID."
+    },
+    "/customers/{code}/stamps/{stampId}": {
+      "schema": { "$ref": "#/entities/StampEntry" },
+      "description": "Subkoleksi riwayat stamp milik kartu Loyca."
+    },
+    "/testimonials/{testiId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Ulasan pembeli di halaman Lapak Testi."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Daftar UID admin yang berwenang."
+    }
+  }
+}

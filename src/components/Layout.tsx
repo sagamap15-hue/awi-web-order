@@ -8,11 +8,14 @@ import {
   Heart,
   QrCode,
   ClipboardList,
+  Camera,
+  ShieldCheck,
 } from 'lucide-react';
 import { STORE_CONFIG, buildWhatsAppUrl } from '../config/store';
+import { ProofItem } from '../lib/dataService';
 import { BinderRingsDesktop, BinderRingsMobile } from './BinderDecor';
 
-export type RoutePath = '/' | '/order' | '/testi' | '/loyca' | '/admin';
+export type RoutePath = '/' | '/order' | '/proof' | '/testi' | '/loyca' | '/admin';
 
 interface LayoutProps {
   route: RoutePath;
@@ -21,6 +24,7 @@ interface LayoutProps {
   onToggleTheme: () => void;
   cartCount: number;
   onOpenCart: () => void;
+  proofPreviews?: ProofItem[];
   children: React.ReactNode;
 }
 
@@ -31,11 +35,13 @@ export const Layout: React.FC<LayoutProps> = ({
   onToggleTheme,
   cartCount,
   onOpenCart,
+  proofPreviews = [],
   children,
 }) => {
   const navItems: { path: RoutePath; label: string; icon: React.ReactNode }[] = [
     { path: '/', label: 'Pricelist', icon: <BookOpen className="w-5 h-5" /> },
     { path: '/order', label: 'Order', icon: <ClipboardList className="w-5 h-5" /> },
+    { path: '/proof', label: 'Proof', icon: <Camera className="w-5 h-5" /> },
     { path: '/testi', label: 'Testi', icon: <Heart className="w-5 h-5" /> },
     { path: '/loyca', label: 'Loyca', icon: <QrCode className="w-5 h-5" /> },
   ];
@@ -82,8 +88,23 @@ export const Layout: React.FC<LayoutProps> = ({
           })}
         </nav>
 
-        {/* Zone 3: Theme sticker toggle + Cart button */}
+        {/* Zone 3: Admin button + Theme sticker toggle + Cart button */}
         <div className="flex items-center gap-2 shrink-0">
+          <a
+            href="#/admin"
+            onClick={(e) => handleLink(e, '/admin')}
+            aria-label="Buka Panel Admin"
+            title="Panel Admin"
+            className={`min-w-[40px] min-h-[40px] px-2.5 rounded-xl flex items-center justify-center gap-1.5 border transition-all text-sm font-label whitespace-nowrap shrink-0 ${
+              route === '/admin'
+                ? 'bg-[var(--cherry)] text-white border-[var(--cherry)] shadow-sm'
+                : 'bg-[var(--cream-note)] text-[var(--cherry)] border-[var(--cream-note-border)] hover:scale-105 active:scale-95'
+            }`}
+          >
+            <ShieldCheck className="w-4 h-4" />
+            <span className="hidden sm:inline">Admin</span>
+          </a>
+
           <button
             type="button"
             onClick={onToggleTheme}
@@ -141,24 +162,42 @@ export const Layout: React.FC<LayoutProps> = ({
 
       {/* Footer — Back Cover of Binder with Torn Paper Top Feel */}
       <footer className="mt-8 w-full max-w-[1260px] mx-auto px-2 sm:px-5 lg:px-8 pb-6 space-y-4">
-        {/* Testi Mini Card (Clickable to Padlet) */}
+        {/* Proof Card (Bukti TF & Login Berhasil) */}
         <a
-          href={STORE_CONFIG.testimonialPadletUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group relative block max-w-md mx-auto paper-card rounded-2xl p-4 sm:p-5 -rotate-1 hover:rotate-0 hover:-translate-y-1 transition-all border-2 border-dashed border-[var(--pink-mid)] text-center"
+          href="#/proof"
+          onClick={(e) => handleLink(e, '/proof')}
+          className="group relative block max-w-lg mx-auto paper-card rounded-2xl p-4 sm:p-5 -rotate-1 hover:rotate-0 hover:-translate-y-1 transition-all border-2 border-dashed border-[var(--pink-mid)] text-center"
         >
           <div className="washi-tape washi-pink w-20 mx-auto -mt-7 mb-2" aria-hidden="true" />
           <div className="flex items-center justify-center gap-2 text-[var(--cherry)]">
-            <Heart className="w-5 h-5 fill-[var(--pink-mid)] text-[var(--cherry)] group-hover:scale-110 transition-transform" />
-            <span className="font-title text-2xl leading-none">Testi Mini</span>
-            <Heart className="w-5 h-5 fill-[var(--pink-mid)] text-[var(--cherry)] group-hover:scale-110 transition-transform" />
+            <Camera className="w-5 h-5 text-[var(--cherry)] group-hover:scale-110 transition-transform" />
+            <span className="font-title text-2xl leading-none">Proof TF &amp; Login</span>
           </div>
           <p className="font-body text-base text-[var(--ink-secondary)] mt-1">
-            Lihat kumpulan testimoni lengkap pembeli @ladybgug di sini ya kak!
+            Kumpulan bukti transfer &amp; login berhasil pembeli {STORE_CONFIG.handle}
           </p>
-          <span className="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-lg bg-[var(--pink-soft)] text-[var(--cherry)] font-label text-xs group-hover:bg-[var(--pink-strong)] group-hover:text-white transition-colors">
-            Buka Awi&apos;s Testimonial ↗
+
+          {proofPreviews.length > 0 && (
+            <div className="grid grid-cols-4 gap-2 mt-3">
+              {proofPreviews.slice(0, 4).map((p) => (
+                <div
+                  key={p.id}
+                  className="aspect-square rounded-lg overflow-hidden border border-[var(--border-paper)] bg-[var(--pink-soft)]"
+                >
+                  <img
+                    src={p.imageUrl}
+                    alt={p.title}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+
+          <span className="inline-flex items-center gap-1.5 mt-3 px-3.5 py-1 rounded-lg bg-[var(--pink-soft)] text-[var(--cherry)] font-label text-xs group-hover:bg-[var(--pink-strong)] group-hover:text-white transition-colors">
+            Lihat semua proof →
           </span>
         </a>
 
@@ -206,12 +245,19 @@ export const Layout: React.FC<LayoutProps> = ({
               IG {STORE_CONFIG.handle}
             </a>
             <a
-              href={STORE_CONFIG.testimonialPadletUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="#/proof"
+              onClick={(e) => handleLink(e, '/proof')}
               className="px-4 py-2 rounded-xl bg-[var(--cream-note)] text-[var(--ink-primary)] border border-[var(--border-paper)] hover:-translate-y-0.5 transition-transform whitespace-nowrap"
             >
-              Testi Mini ↗
+              Proof
+            </a>
+            <a
+              href="#/admin"
+              onClick={(e) => handleLink(e, '/admin')}
+              className="px-4 py-2 rounded-xl bg-[var(--paper-cream)] text-[var(--cherry)] border border-dashed border-[var(--pink-strong)] hover:-translate-y-0.5 transition-transform whitespace-nowrap inline-flex items-center gap-1.5"
+            >
+              <ShieldCheck className="w-4 h-4" />
+              Admin
             </a>
           </div>
         </div>
@@ -231,7 +277,7 @@ export const Layout: React.FC<LayoutProps> = ({
       {/* Mobile Bottom Tab Bar (Thumb Zone) */}
       <nav
         aria-label="Navigasi bawah"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[var(--paper-cream)]/95 backdrop-blur-md border-t border-[var(--border-paper)] grid grid-cols-4 items-center"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[var(--paper-cream)]/95 backdrop-blur-md border-t border-[var(--border-paper)] grid grid-cols-5 items-center"
       >
         {navItems.map((item) => {
           const active = route === item.path;

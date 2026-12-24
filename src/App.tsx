@@ -1,11 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Layout, RoutePath } from './components/Layout';
 import { CartDrawer, CartItem } from './components/CartDrawer';
 import { OrderFormSection } from './components/OrderFormSection';
 import { HomePage } from './pages/HomePage';
+import { ProofPage } from './pages/ProofPage';
 import { TestiPage } from './pages/TestiPage';
 import { LoycaPage } from './pages/LoycaPage';
 import { AdminPage } from './pages/AdminPage';
+import { PRODUCTS, Product } from './data/products';
+import {
+  ProductDoc,
+  ProofItem,
+  subscribeProducts,
+  subscribeProofs,
+} from './lib/dataService';
 
 const THEME_KEY = 'awi_theme_v1';
 const CART_KEY = 'awi_cart_v1';
@@ -13,6 +21,7 @@ const CART_KEY = 'awi_cart_v1';
 function parseHashRoute(): RoutePath {
   const raw = window.location.hash.replace(/^#/, '').split('?')[0] || '/';
   if (raw === '/order') return '/order';
+  if (raw === '/proof') return '/proof';
   if (raw === '/testi') return '/testi';
   if (raw === '/loyca') return '/loyca';
   if (raw === '/admin') return '/admin';
@@ -27,7 +36,15 @@ function getInitialDark(): boolean {
   } catch {
     // ignore storage errors
   }
-  return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  try {
+    return (
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches
+    );
+  } catch {
+    return false;
+  }
 }
 
 function getInitialCart(): CartItem[] {
@@ -48,6 +65,46 @@ export default function App() {
   const [cartOpen, setCartOpen] = useState(false);
   const [selectedQuickNote, setSelectedQuickNote] = useState<string>('');
   const [toast, setToast] = useState<string | null>(null);
+
+  // Live Firestore data
+  const [cloudProducts, setCloudProducts] = useState<ProductDoc[]>([]);
+  const [productsLoaded, setProductsLoaded] = useState(false);
+  const [proofs, setProofs] = useState<ProofItem[]>([]);
+  const [proofsLoading, setProofsLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubProducts = subscribeProducts(
+      (items) => {
+        setCloudProducts(items);
+        setProductsLoaded(true);
+      },
+      () => {
+        setProductsLoaded(true);
+      }
+    );
+
+    const unsubProofs = subscribeProofs(
+      60,
+      (items) => {
+        setProofs(items);
+        setProofsLoading(false);
+      },
+      () => {
+        setProofsLoading(false);
+      }
+    );
+
+    return () => {
+      unsubProducts();
+      unsubProofs();
+    };
+  }, []);
+
+  // Use live Firestore pricelist once populated; fallback to bundled catalog while empty
+  const liveProducts: Product[] = useMemo(() => {
+    if (cloudProducts.length > 0) return cloudProducts;
+    return PRODUCTS;
+  }, [cloudProducts]);
 
   // Sync hash routing
   useEffect(() => {
@@ -175,9 +232,11 @@ export default function App() {
       onToggleTheme={() => setIsDark((d) => !d)}
       cartCount={totalCount}
       onOpenCart={() => setCartOpen(true)}
+      proofPreviews={proofs.slice(0, 4)}
     >
       {route === '/' && (
         <HomePage
+          products={liveProducts}
           cartItems={cartItems}
           onAddToCart={addToCart}
           onRemoveCartItem={removeCartItem}
@@ -197,9 +256,32 @@ export default function App() {
         />
       )}
 
-      {route === '/testi' && <TestiPage />}
+      {route === '/proof' && (
+        <ProofPage
+          proofs={proofs}
+          loading={proofsLoading}
+          products={liveProducts}
+          onNavigateAdminProof={() => {
+            window.location.hash = '#/admin?tab=proof';
+          }}
+          onShowToast={showToast}
+        />
+      )}
+
+      {route === '/testi' && (
+        <TestiPage products={liveProducts} onNavigateProof={() => navigate('/proof')} />
+      )}
+
       {route === '/loyca' && <LoycaPage />}
-      {route === '/admin' && <AdminPage />}
+
+      {route === '/admin' && (
+        <AdminPage
+          cloudProducts={cloudProducts}
+          productsLoaded={productsLoaded}
+          proofs={proofs}
+          onShowToast={showToast}
+        />
+      )}
 
       <CartDrawer
         open={cartOpen}
